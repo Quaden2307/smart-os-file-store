@@ -116,6 +116,10 @@ struct ChatRequestPlannerTests {
         #expect(Self.plan(ChatRequest(kind: .overview, aboutLastResult: true)) == .overview(.all))
         // The tool's "lastResult" mark is not the user's word for those.
         #expect(Self.plan(ChatRequest(kind: .list, files: FileSlots(mark: "lastResult"))) == .search(FileQuery(), .newest, limit: 20, scope: .all, count: false))
+        // "any" is the parser's word for no kind, not a kind it could not read.
+        #expect(Self.plan(ChatRequest(kind: .list, files: FileSlots(kind: "any"))) == .search(FileQuery(), .newest, limit: 20, scope: .all, count: false))
+        // A cleanup of "any" files with no cleanup named is asked about, not every cleanup on every file.
+        #expect(Self.plan(ChatRequest(kind: .cleanup, files: FileSlots(kind: "Any"))) == .needsMore(.cleanup))
     }
 
     @Test func aSearchTakesItsSortCountAndALimitInRange() {

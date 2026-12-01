@@ -115,7 +115,8 @@ public enum ChatRequestPlanner {
     private static func query(_ slots: FileSlots?, today: Date) throws(Early) -> FileQuery {
         guard let slots else { return FileQuery() }
         var filter = FileFilter(
-            nameContains: slots.nameContains, typeGroup: slots.kind, neverOpened: slots.neverOpened,
+            nameContains: slots.nameContains, typeGroup: slots.kind?.caseInsensitiveCompare(FileSlots.anyKind) == .orderedSame ? nil : slots.kind,
+            neverOpened: slots.neverOpened,
             largerThanMB: slots.minMB, smallerThanMB: slots.maxMB, sourceSite: slots.site, mark: slots.mark
         )
         // An age that cannot be counted is asked about: left out, it would widen a cleanup.

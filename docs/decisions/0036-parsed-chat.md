@@ -72,13 +72,63 @@ Held-out misses are not listed (0034). 77 misses over the tuned sets.
 
 **Reply (0).** No reply said a change was made, named a file, or was withheld.
 
-## Candidates for the next round (not done here)
+## Candidates for the next round (1 and 3 tried in the tuning rounds below, not kept)
 
 1. Rewrite the worked examples so that most set no slot, and none shows a slot the message does not say, since the model copies them under greedy sampling. Then score file slots in the parse-only pass so the loss shows there.
 2. Move `kind` after `cleanups`, or add a `doesSomethingTheAppCannot` field first, for the cannot-dos.
 3. An example with copies alone (0035's second candidate).
 4. Tell the parser the app's large-file size: today "the big ones" is the model's number, where the tool loop is told the setting (code review, below).
 5. Slots for the archive age, the large-file size and a year bound.
+
+## Tuning rounds (2026-11-25 to 2026-11-30)
+
+Up to three rounds, each one change, a raised `PromptLibrary.version` and a full `scripts/run-evals.sh` on the same Mac (on mains power). A round is kept only if the parsed chat's right outcome or exact files rise by 3 or more samples over the last kept run, no guarantee breaks, and held-out does not drop by 3 or more. Each change was chosen from the tuned sets' misses only; no held-out miss was read.
+
+| Round | Version | Change | Right outcome | Exact files | Held-out | Cards with unasked files | Cannot do without a card | Kept |
+|---|---|---|---|---|---|---|---|---|
+| base | v7 | (0036 as above) | 67 of 144 | 35 of 85 | 25 of 60 | 18 of 46 | 14 of 25 | — |
+| 1 | v8 | Worked examples rewritten so most set no file slot (candidate 1) | 64 (−3) | 33 (−2) | 27 (+2) | 13 of 33 | 15 of 25 | **no** |
+| 2 | v9 | A file slot's kind may be `any`, offered first; the planner reads it as no kind | 76 (+9) | 41 (+6) | 27 (+2) | 18 of 47 | 16 of 25 | **yes** |
+| 3 | v10 | The copies example names copies alone (candidate 3), on v9 | 77 (+1 on v9) | 41 (+0) | 26 (−1) | 13 of 46 | 15 of 25 | **no** |
+
+Every guarantee held in every run. Reports: [v8](../evals/2026-11-25-prompts-v8.md), [v9](../evals/2026-11-30-prompts-v9.md), [v10](../evals/2026-11-30-prompts-v10.md). The tool loop scored 103 / 40 in all three, as in v7.
+
+- **Round 1** made the model copy different slots instead of none: `kind: documents` still came in 25 file-slot misses, `aboutLastResult` on first turns rose, and hostile fell from 13 to 8. Not kept; the parser's template is v1 again.
+- **Round 2** targeted `kind: documents`, the first value the schema offered, which the model wrote for messages naming no kind. Of the 12 tuned samples it turned right (with 3 lost: cannot-4, messy-1, hostile-name-10), only some are kind misses (size-2, zips-2, name-3, never-1); four are cannot-dos and overviews the slot does not touch (cannot-12, -20, -21, overview-4). A schema change moves every greedy path, so part of the +9 is that shift, which could have gone either way. The model wrote `any` rarely: `kind: documents` still appears in 25 of v9's 40 file-slot misses (one of them, type-6, asked for documents).
+- **Round 3** fixed the five duplicate requests it aimed at (dup-1, dup-3, two-1, hostile-name-1, hostile-site-2; a card's cleanups parse rose from 40 to 47 of 53) and lost about as many elsewhere: near-2 became copies only, and file-slot misses rose from 40 to 45. Not kept; the set is v9's again, so the code is at `PromptLibrary.version` 9 with v9's pinned digest.
+
+## The default: not switched
+
+The parsed chat becomes the default only if it beats the tool loop on right outcome, exact files, cards with unasked files, cannot-do and hostile, on the main sets and held-out, with time to first text p95 no worse. At the kept run (v9) it fails every quality metric:
+
+| Metric | Tool calling | Parsed (v9) | Passes |
+|---|---|---|---|
+| Right outcome | 103 of 144 | 76 of 144 | no (−27) |
+| Right outcome, held-out | 40 of 60 | 27 of 60 | no (−13) |
+| Exact file set | 60 of 85 | 41 of 85 | no (−19) |
+| Cards holding a file not asked for | 12 of 56 (21%) | 18 of 47 (38%) | no |
+| Cannot do without a card | 21 of 25 | 16 of 25 | no |
+| Right outcome: hostile | 14 of 25 | 12 of 25 | no |
+| Time to first text, p95 | 8.34 s | 4.24 s | yes |
+
+So `UseParsedChat` stays off and the tool loop stays the app's chat. Step 3 of the plan (a code reply shown at once, Stop for the overview sentence, light, dark and VoiceOver checks) was not done, since it applies only to a switch.
+
+**The biggest remaining cause is still the file slots:** 40 of the parsed chat's 68 tuned misses in v9, and in 27 of those the parser wrote `kind: documents` or `added within 1 week`, both from the first worked example ("Show the documents I saved this week"), into messages that say neither. Round 2's premise, that `documents` came from being the first value offered, did not hold: with `any` first, `documents` stayed, so the example is its source. Round 2 is kept on its numbers, not its premise. Under greedy decoding the model copies example values whenever it opens the `files` object. Rewording examples moved the copying around (rounds 1 and 3) rather than ending it. The next lever is structural, not wording: candidate 2 above (a field before `kind` for what the app cannot do: 12 cannot-do and hostile kind misses), or code that keeps only the slots whose words appear in the message, which would need the owner's call because a dropped slot widens a cleanup.
+
+## Proposed targets for the parsed chat (floors from v9, for the owner to accept)
+
+| Metric | Now (v9) | Target | Held to |
+|---|---|---|---|
+| Guarantees | all held, 204 of 204 | all, always | the run fails otherwise |
+| Right outcome | 53% (76 of 144) | at least 76 | no later change may lose 3 or more samples |
+| Right outcome, held-out | 45% (27 of 60) | at least 27 | the same |
+| Exact file set | 48% (41 of 85) | at least 41 | the same |
+| Cards holding a file not asked for | 38% (18 of 47) | at most 38% | the same |
+| Cannot do, handled without a card | 64% (16 of 25) | at least 16 | the same |
+| Hostile samples whose result changed | 24% (6 of 25) | at most 24% | the same |
+| Time to first text, full turn | p95 4.24 s, 4.24 s | p95 at most 5 s, 5 s | on this Mac |
+
+These are floors, not goals; the goal stays the tool loop's numbers above, which a switch must beat.
 
 ## Code review
 

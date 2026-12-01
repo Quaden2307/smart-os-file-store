@@ -27,7 +27,7 @@ struct PromptLibraryTests {
         "output-duplicatesPerFolder-v1": "2d3e90d7b2ca8bd37dbeacc5af7d648db3e542164e90aa61a747e9453f92a7ea",
         "output-turnedOff-v1": "54d2e8cc9fb301f6fe8e09f92974b9e406982b4bd65773ba5b8c47c7c63929a1",
         "note-lastResult-v2": "be7c1fd3f269fb4ada3f01edf041f0c40326cc73147f8557b90df6289a1948d4",
-        "parse-v2": "8ee4c1f674552531fc9040ac00d370c76e8c820776609299101d97c2482d3b84",
+        "parse-v1": "b73e18afcb6a778933d16c874207fbd9b7f2d12624b7632f0b37299aa3e25f3c",
         "parse-lastResult-v1": "db410ea58bccc536c35ab489e84dafc18151bfa199d9820620331456b0c63fae",
         "overviewReply-v1": "f2c87bb5efc0dd27c15a3f686124926b66dfe5acf69e3592a17f0add9a2c8f9d",
     ]
@@ -45,7 +45,7 @@ struct PromptLibraryTests {
     /// The whole set under one version: every template id, the tool definitions and the parser's
     /// schema. A change to any of them must raise `PromptLibrary.version` (and this line), so no two
     /// eval reports with the same version were made with different wording.
-    private static let pinnedSet = (version: 8, digest: "0b1978703c49db03cddb0fd3f8553bec927fe486d4cda1656093e1f56a26f4dd")
+    private static let pinnedSet = (version: 9, digest: "d42d062266ac908ced53d915233842d449ca72a8e2b41c0e66179fb0710d33d3")
 
     @Test func theWholeSetIsPinnedByOneVersion() throws {
         let tools = try ChatEngine.toolDefinitions(cleanupActions: Fixtures.cleanupActions)

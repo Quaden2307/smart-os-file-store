@@ -56,7 +56,9 @@ public struct ChatRequest: Sendable, Equatable {
 /// Which files, as slots the model fills from the user's words. Every field is optional.
 @Generable
 public struct FileSlots: Sendable, Equatable {
-    @Guide(description: "Kind of file.", .anyOf(FileTypeGroup.allCases.map(\.rawValue)))
+    /// "any", offered first: with only the kinds to choose from, the model wrote the first of them,
+    /// "documents", for messages that name no kind (docs/decisions/0036, round 2).
+    @Guide(description: "Kind of file, or any.", .anyOf([FileSlots.anyKind] + FileTypeGroup.allCases.map(\.rawValue)))
     public var kind: String?
     public var nameContains: String?
     @Guide(description: "Download site.")
@@ -68,6 +70,9 @@ public struct FileSlots: Sendable, Equatable {
     public var neverOpened: Bool?
     @Guide(description: "A mark the app gave it.", .anyOf(FolderSnapshot.Mark.allCases.map(\.rawValue)))
     public var mark: String?
+
+    /// The kind that means no kind was named.
+    public static let anyKind = "any"
 
     public init(
         kind: String? = nil, nameContains: String? = nil, site: String? = nil, minMB: Double? = nil, maxMB: Double? = nil,

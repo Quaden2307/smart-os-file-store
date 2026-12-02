@@ -1,4 +1,4 @@
-# Smart OS File Store
+# Smart OS File Store (IN PROGRESS)
 
 A Mac file browser that cleans up after itself, with Apple Intelligence built in.
 
